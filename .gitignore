@@ -1,0 +1,10 @@
+# Abaikan file upload pengguna, kecuali .gitkeep
+uploads/*/*
+!uploads/*/.gitkeep
+
+# Abaikan file sistem & editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

@@ -170,7 +170,7 @@ $currentScript = $_SERVER['SCRIPT_NAME'] ?? '';
                         <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="userDropdown">
                             <?php if (!isAdmin()): ?>
                                 <li>
-                                    <a class="dropdown-item" href="<?= BASE_URL ?>modules/mahasiswa/profil.php">
+                                    <a class="dropdown-item" href="<?= BASE_URL ?>mahasiswa/profil.php">
                                         <i class="bi bi-person-badge me-2"></i><?= t('nav_profile') ?>
                                     </a>
                                 </li>
@@ -182,7 +182,7 @@ $currentScript = $_SERVER['SCRIPT_NAME'] ?? '';
                             </li>
                             <li><hr class="dropdown-divider"></li>
                             <li>
-                                <a class="dropdown-item text-danger" href="<?= BASE_URL ?>modules/auth/logout.php">
+                                <a class="dropdown-item text-danger" href="<?= BASE_URL ?>auth/logout.php">
                                     <i class="bi bi-box-arrow-right me-2"></i><?= t('nav_logout') ?>
                                 </a>
                             </li>
@@ -190,12 +190,12 @@ $currentScript = $_SERVER['SCRIPT_NAME'] ?? '';
                     </li>
                 <?php else: ?>
                     <li class="nav-item">
-                        <a class="btn btn-outline-light btn-sm px-3" href="<?= BASE_URL ?>modules/auth/login.php">
+                        <a class="btn btn-outline-light btn-sm px-3" href="<?= BASE_URL ?>auth/login.php">
                             <i class="bi bi-box-arrow-in-right me-1"></i><?= t('nav_login') ?>
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="btn btn-light text-primary fw-semibold btn-sm px-3" href="<?= BASE_URL ?>modules/auth/register.php">
+                        <a class="btn btn-light text-primary fw-semibold btn-sm px-3" href="<?= BASE_URL ?>auth/register.php">
                             <?= t('nav_register') ?>
                         </a>
                     </li>
