@@ -11,6 +11,7 @@ if (isLoggedIn()) {
 }
 
 $currentScript = $_SERVER['SCRIPT_NAME'] ?? '';
+$notifPageUrl  = isAdmin() ? 'admin/verifikasi.php' : 'mahasiswa/notifikasi.php';
 ?>
 <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm sticky-top">
     <div class="container">
@@ -27,55 +28,55 @@ $currentScript = $_SERVER['SCRIPT_NAME'] ?? '';
             <!-- Menu Kiri -->
             <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                 <li class="nav-item">
-                    <a class="nav-link <?= str_ends_with($currentScript, '/index.php') && !str_contains($currentScript, '/modules/') ? 'active fw-semibold' : '' ?>" href="<?= BASE_URL ?>index.php">
+                    <a class="nav-link <?= str_ends_with($currentScript, '/student-portfolio/index.php') ? 'active fw-semibold' : '' ?>" href="<?= BASE_URL ?>index.php">
                         <i class="bi bi-house-door me-1"></i><?= t('nav_home') ?>
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link <?= str_contains($currentScript, '/modules/portfolio/') ? 'active fw-semibold' : '' ?>" href="<?= BASE_URL ?>modules/portfolio/index.php">
+                    <a class="nav-link <?= str_contains($currentScript, '/portfolio/') ? 'active fw-semibold' : '' ?>" href="<?= BASE_URL ?>portfolio/index.php">
                         <i class="bi bi-collection me-1"></i><?= t('nav_portfolio') ?>
                     </a>
                 </li>
 
                 <?php if (isLoggedIn() && isAdmin()): ?>
                     <li class="nav-item">
-                        <a class="nav-link <?= str_contains($currentScript, '/modules/admin/dashboard.php') ? 'active fw-semibold' : '' ?>" href="<?= BASE_URL ?>modules/admin/dashboard.php">
+                        <a class="nav-link <?= str_contains($currentScript, '/admin/dashboard.php') ? 'active fw-semibold' : '' ?>" href="<?= BASE_URL ?>admin/dashboard.php">
                             <i class="bi bi-speedometer2 me-1"></i><?= t('nav_dashboard') ?>
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link <?= str_contains($currentScript, '/modules/admin/verifikasi.php') ? 'active fw-semibold' : '' ?>" href="<?= BASE_URL ?>modules/admin/verifikasi.php">
+                        <a class="nav-link <?= str_contains($currentScript, '/admin/verifikasi.php') ? 'active fw-semibold' : '' ?>" href="<?= BASE_URL ?>admin/verifikasi.php">
                             <i class="bi bi-patch-check me-1"></i><?= t('nav_verification') ?>
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link <?= str_contains($currentScript, '/modules/admin/users.php') ? 'active fw-semibold' : '' ?>" href="<?= BASE_URL ?>modules/admin/users.php">
+                        <a class="nav-link <?= str_contains($currentScript, '/admin/users.php') ? 'active fw-semibold' : '' ?>" href="<?= BASE_URL ?>admin/users.php">
                             <i class="bi bi-people me-1"></i><?= t('nav_users') ?>
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link <?= str_contains($currentScript, '/modules/admin/logs.php') ? 'active fw-semibold' : '' ?>" href="<?= BASE_URL ?>modules/admin/logs.php">
+                        <a class="nav-link <?= str_contains($currentScript, '/admin/logs.php') ? 'active fw-semibold' : '' ?>" href="<?= BASE_URL ?>admin/logs.php">
                             <i class="bi bi-journal-text me-1"></i><?= t('nav_logs') ?>
                         </a>
                     </li>
                 <?php elseif (isLoggedIn()): ?>
                     <li class="nav-item">
-                        <a class="nav-link <?= str_contains($currentScript, '/modules/mahasiswa/dashboard.php') ? 'active fw-semibold' : '' ?>" href="<?= BASE_URL ?>modules/mahasiswa/dashboard.php">
+                        <a class="nav-link <?= str_contains($currentScript, '/mahasiswa/dashboard.php') ? 'active fw-semibold' : '' ?>" href="<?= BASE_URL ?>mahasiswa/dashboard.php">
                             <i class="bi bi-speedometer2 me-1"></i><?= t('nav_dashboard') ?>
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link <?= str_contains($currentScript, '/modules/mahasiswa/prestasi.php') ? 'active fw-semibold' : '' ?>" href="<?= BASE_URL ?>modules/mahasiswa/prestasi.php">
+                        <a class="nav-link <?= str_contains($currentScript, '/mahasiswa/prestasi.php') ? 'active fw-semibold' : '' ?>" href="<?= BASE_URL ?>mahasiswa/prestasi.php">
                             <i class="bi bi-trophy me-1"></i><?= t('nav_achievements') ?>
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link <?= str_contains($currentScript, '/modules/mahasiswa/organisasi.php') ? 'active fw-semibold' : '' ?>" href="<?= BASE_URL ?>modules/mahasiswa/organisasi.php">
+                        <a class="nav-link <?= str_contains($currentScript, '/mahasiswa/organisasi.php') ? 'active fw-semibold' : '' ?>" href="<?= BASE_URL ?>mahasiswa/organisasi.php">
                             <i class="bi bi-diagram-3 me-1"></i><?= t('nav_organizations') ?>
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link <?= str_contains($currentScript, '/modules/mahasiswa/pelatihan.php') ? 'active fw-semibold' : '' ?>" href="<?= BASE_URL ?>modules/mahasiswa/pelatihan.php">
+                        <a class="nav-link <?= str_contains($currentScript, '/mahasiswa/pelatihan.php') ? 'active fw-semibold' : '' ?>" href="<?= BASE_URL ?>mahasiswa/pelatihan.php">
                             <i class="bi bi-award me-1"></i><?= t('nav_trainings') ?>
                         </a>
                     </li>
@@ -118,8 +119,8 @@ $currentScript = $_SERVER['SCRIPT_NAME'] ?? '';
                             <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom bg-light">
                                 <span class="fw-semibold small"><?= t('notif_title') ?></span>
                                 <?php if ($unreadCount > 0): ?>
-                                    <a href="<?= BASE_URL ?>modules/notifications/mark_read.php?all=1" class="text-decoration-none small">
-                                        <?= t('notif_mark_all_read') ?>
+                                    <a href="<?= BASE_URL . $notifPageUrl ?>" class="text-decoration-none small">
+                                        <?= $unreadCount ?> Baru
                                     </a>
                                 <?php endif; ?>
                             </div>
@@ -134,8 +135,8 @@ $currentScript = $_SERVER['SCRIPT_NAME'] ?? '';
                                     <?php foreach ($recentNotifications as $notif): ?>
                                         <?php
                                         $targetUrl = !empty($notif['link'])
-                                            ? BASE_URL . 'modules/notifications/mark_read.php?id=' . (int) $notif['id']
-                                            : BASE_URL . 'modules/notifications/index.php';
+                                            ? BASE_URL . ltrim($notif['link'], '/')
+                                            : BASE_URL . $notifPageUrl;
                                         ?>
                                         <a href="<?= sanitize($targetUrl) ?>" class="list-group-item list-group-item-action py-2 px-3 <?= (int) $notif['is_read'] === 0 ? 'notif-item-unread' : '' ?>">
                                             <div class="d-flex justify-content-between align-items-start gap-2">
@@ -154,7 +155,7 @@ $currentScript = $_SERVER['SCRIPT_NAME'] ?? '';
                             <?php endif; ?>
 
                             <div class="border-top text-center py-2 bg-light">
-                                <a href="<?= BASE_URL ?>modules/notifications/index.php" class="text-decoration-none small fw-semibold">
+                                <a href="<?= BASE_URL . $notifPageUrl ?>" class="text-decoration-none small fw-semibold">
                                     <?= t('notif_view_all') ?>
                                 </a>
                             </div>
@@ -174,9 +175,17 @@ $currentScript = $_SERVER['SCRIPT_NAME'] ?? '';
                                         <i class="bi bi-person-badge me-2"></i><?= t('nav_profile') ?>
                                     </a>
                                 </li>
+                                <li>
+                                    <a class="dropdown-item" href="<?= BASE_URL ?>mahasiswa/notifikasi.php">
+                                        <i class="bi bi-bell me-2"></i><?= t('notif_title') ?>
+                                        <?php if ($unreadCount > 0): ?>
+                                            <span class="badge bg-danger rounded-pill ms-1"><?= $unreadCount ?></span>
+                                        <?php endif; ?>
+                                    </a>
+                                </li>
                             <?php endif; ?>
                             <li>
-                                <a class="dropdown-item" href="<?= BASE_URL ?>modules/portfolio/bookmark.php">
+                                <a class="dropdown-item" href="<?= BASE_URL ?>portfolio/bookmark.php">
                                     <i class="bi bi-bookmark-star me-2"></i><?= t('nav_bookmarks') ?>
                                 </a>
                             </li>
