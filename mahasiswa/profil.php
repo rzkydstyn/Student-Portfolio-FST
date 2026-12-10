@@ -69,7 +69,7 @@ require_once __DIR__ . '/../includes/header.php';
         <h3 class="fw-bold mb-1"><i class="bi bi-person-badge me-2 text-primary"></i><?= t('nav_profile') ?></h3>
         <p class="text-muted small mb-0">Kelola informasi pribadi, kontak, dan foto portofolio digital Anda.</p>
     </div>
-    <a href="<?= BASE_URL ?>modules/portfolio/detail.php?id=<?= $userId ?>" class="btn btn-outline-primary btn-sm">
+    <a href="<?= BASE_URL ?>portfolio/detail.php?id=<?= $userId ?>" class="btn btn-outline-primary btn-sm">
         <i class="bi bi-eye me-1"></i>Lihat Portofolio Publik
     </a>
 </div>

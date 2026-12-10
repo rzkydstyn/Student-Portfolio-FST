@@ -161,6 +161,25 @@ require_once __DIR__ . '/../includes/header.php';
     </div>
 </div>
 
+<!-- Keterangan Status Verifikasi -->
+<div class="alert alert-light border shadow-sm small mb-4">
+    <div class="fw-semibold mb-2"><i class="bi bi-info-circle me-1 text-primary"></i>Arti status verifikasi:</div>
+    <ul class="mb-0 ps-3">
+        <li class="mb-1">
+            <?= verificationBadge('Menunggu Verifikasi') ?>
+            &ndash; <?= sanitize(verificationStatusDescription('Menunggu Verifikasi')) ?>
+        </li>
+        <li class="mb-1">
+            <?= verificationBadge('Terverifikasi') ?>
+            &ndash; <?= sanitize(verificationStatusDescription('Terverifikasi')) ?>
+        </li>
+        <li>
+            <?= verificationBadge('Ditolak') ?>
+            &ndash; <?= sanitize(verificationStatusDescription('Ditolak')) ?>
+        </li>
+    </ul>
+</div>
+
 <!-- Form Input / Edit Prestasi -->
 <div class="card border-0 shadow-sm rounded-3 mb-4">
     <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
@@ -246,8 +265,11 @@ require_once __DIR__ . '/../includes/header.php';
                         id="tanggal_perolehan"
                         name="tanggal_perolehan"
                         value="<?= sanitize($editData['tanggal_perolehan'] ?? '') ?>"
+                        min="<?= minimumDataDate() ?>"
+                        max="<?= maximumDataDate() ?>"
                         required
                     >
+                    <div class="form-text">Tahun harus wajar (2000–<?= date('Y') ?>) dan tidak melebihi hari ini.</div>
                 </div>
 
                 <div class="col-md-12">
@@ -380,13 +402,6 @@ require_once __DIR__ . '/../includes/header.php';
                     </thead>
                     <tbody class="small">
                         <?php foreach ($prestasiList as $item): ?>
-                            <?php
-                            $badgeClass = match ($item['status']) {
-                                'Terverifikasi' => 'bg-success',
-                                'Ditolak'       => 'bg-danger',
-                                default         => 'bg-warning text-dark',
-                            };
-                            ?>
                             <tr>
                                 <td class="ps-4" style="min-width: 240px;">
                                     <div class="fw-semibold text-dark"><?= sanitize($item['judul']) ?></div>
@@ -430,9 +445,10 @@ require_once __DIR__ . '/../includes/header.php';
                                     <?php endif; ?>
                                 </td>
                                 <td>
-                                    <span class="badge <?= $badgeClass ?> px-2 py-1">
-                                        <?= sanitize($item['status']) ?>
-                                    </span>
+                                    <?= verificationBadge($item['status'], 'px-2 py-1') ?>
+                                    <div class="text-muted mt-1" style="font-size: 0.72rem; max-width: 190px;">
+                                        <?= sanitize(verificationStatusDescription($item['status'])) ?>
+                                    </div>
                                 </td>
                                 <td class="text-end pe-4 text-nowrap">
                                     <a href="<?= BASE_URL ?>mahasiswa/prestasi.php?edit=<?= (int) $item['id'] ?>" class="btn btn-outline-warning btn-sm" title="Edit">

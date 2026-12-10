@@ -20,6 +20,25 @@ $userId = (int) $_SESSION['user_id'];
 $action = $_POST['action'] ?? '';
 $uploadDir = ROOT_PATH . 'uploads' . DIRECTORY_SEPARATOR . 'sertifikat_pelatihan' . DIRECTORY_SEPARATOR;
 
+/**
+ * Mengirim notifikasi ke seluruh admin aktif saat ada pengajuan pelatihan baru
+ * atau perbaikan data yang perlu diverifikasi ulang.
+ */
+function notifyAdminsPelatihan(PDO $pdo, string $namaMahasiswa, string $namaPelatihan, bool $isResubmit = false): void
+{
+    $stmtAdmins = $pdo->query("SELECT id FROM users WHERE role = 'admin' AND is_active = 1");
+    $adminIds = $stmtAdmins->fetchAll(PDO::FETCH_COLUMN);
+
+    $notifTitle = $isResubmit ? 'Perbaikan Pengajuan Pelatihan' : 'Pengajuan Pelatihan Baru';
+    $notifBody  = $isResubmit
+        ? "{$namaMahasiswa} memperbarui pengajuan pelatihan \"{$namaPelatihan}\" untuk diverifikasi ulang."
+        : "{$namaMahasiswa} mengajukan pelatihan baru \"{$namaPelatihan}\" untuk diverifikasi.";
+
+    foreach ($adminIds as $adminId) {
+        createNotification($pdo, (int) $adminId, $notifTitle, $notifBody, 'admin/verifikasi_pelatihan.php');
+    }
+}
+
 // -------------------------------------------------------------------------
 // AKSI DELETE
 // -------------------------------------------------------------------------
@@ -76,6 +95,8 @@ if ($penyelenggara === '') {
 }
 if ($tanggalPelaksanaan === '' || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $tanggalPelaksanaan)) {
     $errors[] = 'Tanggal pelaksanaan wajib diisi dengan format yang valid.';
+} elseif (parseValidDate($tanggalPelaksanaan, minimumDataDate(), maximumDataDate()) === null) {
+    $errors[] = 'Tanggal pelaksanaan tidak valid. Gunakan tahun antara 2000 dan ' . date('Y') . ' serta tidak melebihi hari ini.';
 }
 
 $existing = null;
@@ -143,13 +164,15 @@ if (isset($_FILES['file_sertifikat']) && $_FILES['file_sertifikat']['error'] !==
     $uploadedCert = true;
 }
 
+$namaMahasiswa = $_SESSION['nama_lengkap'] ?? $_SESSION['email'] ?? 'Mahasiswa';
+
 try {
     if ($action === 'create') {
         $stmtInsert = $pdo->prepare(
             'INSERT INTO pelatihan
-                (user_id, nama_pelatihan, penyelenggara, tanggal_pelaksanaan, durasi_jam, nomor_sertifikat, file_sertifikat, deskripsi)
+                (user_id, nama_pelatihan, penyelenggara, tanggal_pelaksanaan, durasi_jam, nomor_sertifikat, file_sertifikat, deskripsi, status)
              VALUES
-                (:user_id, :nama_pelatihan, :penyelenggara, :tanggal_pelaksanaan, :durasi_jam, :nomor_sertifikat, :file_sertifikat, :deskripsi)'
+                (:user_id, :nama_pelatihan, :penyelenggara, :tanggal_pelaksanaan, :durasi_jam, :nomor_sertifikat, :file_sertifikat, :deskripsi, :status)'
         );
         $stmtInsert->execute([
             ':user_id'             => $userId,
@@ -160,10 +183,12 @@ try {
             ':nomor_sertifikat'    => $nomorSertifikat !== '' ? $nomorSertifikat : null,
             ':file_sertifikat'     => $newCertName,
             ':deskripsi'           => $deskripsi !== '' ? $deskripsi : null,
+            ':status'              => 'Menunggu Verifikasi',
         ]);
 
         logActivity($pdo, $userId, 'CREATE_PELATIHAN', 'Menambahkan pelatihan/seminar: ' . $namaPelatihan);
-        setFlash('success', 'Data pelatihan/seminar berhasil ditambahkan.');
+        notifyAdminsPelatihan($pdo, $namaMahasiswa, $namaPelatihan, false);
+        setFlash('success', 'Data pelatihan/seminar berhasil ditambahkan dan sedang menunggu verifikasi Admin FST.');
     } else {
         $stmtUpdate = $pdo->prepare(
             'UPDATE pelatihan
@@ -173,7 +198,11 @@ try {
                  durasi_jam = :durasi_jam,
                  nomor_sertifikat = :nomor_sertifikat,
                  file_sertifikat = :file_sertifikat,
-                 deskripsi = :deskripsi
+                 deskripsi = :deskripsi,
+                 status = :status,
+                 catatan_admin = NULL,
+                 verified_by = NULL,
+                 verified_at = NULL
              WHERE id = :id AND user_id = :user_id'
         );
         $stmtUpdate->execute([
@@ -184,6 +213,7 @@ try {
             ':nomor_sertifikat'    => $nomorSertifikat !== '' ? $nomorSertifikat : null,
             ':file_sertifikat'     => $newCertName,
             ':deskripsi'           => $deskripsi !== '' ? $deskripsi : null,
+            ':status'              => 'Menunggu Verifikasi',
             ':id'                  => $id,
             ':user_id'             => $userId,
         ]);
@@ -196,7 +226,8 @@ try {
         }
 
         logActivity($pdo, $userId, 'UPDATE_PELATIHAN', 'Memperbarui pelatihan/seminar ID #' . $id . ': ' . $namaPelatihan);
-        setFlash('success', 'Data pelatihan/seminar berhasil diperbarui.');
+        notifyAdminsPelatihan($pdo, $namaMahasiswa, $namaPelatihan, true);
+        setFlash('success', 'Data pelatihan/seminar berhasil diperbarui dan sedang menunggu verifikasi ulang Admin FST.');
     }
 } catch (Throwable $e) {
     if ($uploadedCert && $newCertName !== null) {

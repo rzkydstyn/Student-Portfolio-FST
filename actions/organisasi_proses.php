@@ -62,10 +62,14 @@ if ($jabatan === '' || mb_strlen($jabatan) < 2) {
 }
 if ($periodeMulai === '' || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $periodeMulai)) {
     $errors[] = 'Periode mulai wajib diisi dengan format tanggal yang valid.';
+} elseif (parseValidDate($periodeMulai, minimumDataDate(), maximumDataDate()) === null) {
+    $errors[] = 'Periode mulai tidak valid. Gunakan tahun antara 2000 dan ' . date('Y') . ' serta tidak melebihi hari ini.';
 }
 if ($masihAktif === 0 && $periodeSelesai !== '') {
     if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $periodeSelesai)) {
         $errors[] = 'Format tanggal periode selesai tidak valid.';
+    } elseif (parseValidDate($periodeSelesai, minimumDataDate(), maximumDataDate()) === null) {
+        $errors[] = 'Periode selesai tidak valid. Gunakan tahun antara 2000 dan ' . date('Y') . ' serta tidak melebihi hari ini.';
     } elseif ($periodeSelesai < $periodeMulai) {
         $errors[] = 'Periode selesai tidak boleh lebih awal dari periode mulai.';
     }

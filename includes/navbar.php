@@ -12,6 +12,7 @@ if (isLoggedIn()) {
 
 $currentScript = $_SERVER['SCRIPT_NAME'] ?? '';
 $notifPageUrl  = isAdmin() ? 'admin/verifikasi.php' : 'mahasiswa/notifikasi.php';
+$isHomePage    = basename($currentScript) === 'index.php' && !str_contains($currentScript, '/portfolio/');
 ?>
 <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm sticky-top">
     <div class="container">
@@ -28,7 +29,7 @@ $notifPageUrl  = isAdmin() ? 'admin/verifikasi.php' : 'mahasiswa/notifikasi.php'
             <!-- Menu Kiri -->
             <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                 <li class="nav-item">
-                    <a class="nav-link <?= str_ends_with($currentScript, '/student-portfolio/index.php') ? 'active fw-semibold' : '' ?>" href="<?= BASE_URL ?>index.php">
+                    <a class="nav-link <?= $isHomePage ? 'active fw-semibold' : '' ?>" href="<?= BASE_URL ?>index.php">
                         <i class="bi bi-house-door me-1"></i><?= t('nav_home') ?>
                     </a>
                 </li>
@@ -50,12 +51,22 @@ $notifPageUrl  = isAdmin() ? 'admin/verifikasi.php' : 'mahasiswa/notifikasi.php'
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link <?= str_contains($currentScript, '/admin/users.php') ? 'active fw-semibold' : '' ?>" href="<?= BASE_URL ?>admin/users.php">
-                            <i class="bi bi-people me-1"></i><?= t('nav_users') ?>
+                        <a class="nav-link <?= str_contains($currentScript, '/admin/verifikasi_pelatihan.php') ? 'active fw-semibold' : '' ?>" href="<?= BASE_URL ?>admin/verifikasi_pelatihan.php">
+                            <i class="bi bi-award me-1"></i><?= t('nav_training_verification') ?>
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link <?= str_contains($currentScript, '/admin/logs.php') ? 'active fw-semibold' : '' ?>" href="<?= BASE_URL ?>admin/logs.php">
+                        <a class="nav-link <?= str_contains($currentScript, '/admin/mahasiswa.php') ? 'active fw-semibold' : '' ?>" href="<?= BASE_URL ?>admin/mahasiswa.php">
+                            <i class="bi bi-people me-1"></i><?= t('nav_students') ?>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link <?= str_contains($currentScript, '/admin/laporan.php') ? 'active fw-semibold' : '' ?>" href="<?= BASE_URL ?>admin/laporan.php">
+                            <i class="bi bi-file-earmark-bar-graph me-1"></i><?= t('nav_reports') ?>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link <?= str_contains($currentScript, '/admin/activity_log.php') ? 'active fw-semibold' : '' ?>" href="<?= BASE_URL ?>admin/activity_log.php">
                             <i class="bi bi-journal-text me-1"></i><?= t('nav_logs') ?>
                         </a>
                     </li>
@@ -184,11 +195,13 @@ $notifPageUrl  = isAdmin() ? 'admin/verifikasi.php' : 'mahasiswa/notifikasi.php'
                                     </a>
                                 </li>
                             <?php endif; ?>
-                            <li>
-                                <a class="dropdown-item" href="<?= BASE_URL ?>portfolio/bookmark.php">
-                                    <i class="bi bi-bookmark-star me-2"></i><?= t('nav_bookmarks') ?>
-                                </a>
-                            </li>
+                            <?php if (!isAdmin()): ?>
+                                <li>
+                                    <a class="dropdown-item" href="<?= BASE_URL ?>portfolio/bookmark.php">
+                                        <i class="bi bi-bookmark-star me-2"></i><?= t('nav_bookmarks') ?>
+                                    </a>
+                                </li>
+                            <?php endif; ?>
                             <li><hr class="dropdown-divider"></li>
                             <li>
                                 <a class="dropdown-item text-danger" href="<?= BASE_URL ?>auth/logout.php">

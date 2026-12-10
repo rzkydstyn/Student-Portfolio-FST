@@ -97,8 +97,11 @@ require_once __DIR__ . '/../includes/header.php';
                                 id="periode_mulai"
                                 name="periode_mulai"
                                 value="<?= sanitize($editData['periode_mulai'] ?? '') ?>"
+                                min="<?= minimumDataDate() ?>"
+                                max="<?= maximumDataDate() ?>"
                                 required
                             >
+                            <div class="form-text">Tahun harus wajar (2000–<?= date('Y') ?>) dan tidak melebihi hari ini.</div>
                         </div>
                         <div class="col-6">
                             <label for="periode_selesai" class="form-label fw-semibold small">Periode Selesai</label>
@@ -108,6 +111,8 @@ require_once __DIR__ . '/../includes/header.php';
                                 id="periode_selesai"
                                 name="periode_selesai"
                                 value="<?= sanitize($editData['periode_selesai'] ?? '') ?>"
+                                min="<?= minimumDataDate() ?>"
+                                max="<?= maximumDataDate() ?>"
                                 <?= !empty($editData['masih_aktif']) ? 'disabled' : '' ?>
                             >
                         </div>

@@ -26,13 +26,13 @@ declare(strict_types=1);
                         </a>
                     </li>
                     <li class="mb-2">
-                        <a href="<?= BASE_URL ?>modules/portfolio/index.php" class="text-secondary text-decoration-none">
+                        <a href="<?= BASE_URL ?>portfolio/index.php" class="text-secondary text-decoration-none">
                             <i class="bi bi-chevron-right me-1"></i><?= t('nav_portfolio') ?>
                         </a>
                     </li>
                     <?php if (!isLoggedIn()): ?>
                         <li class="mb-2">
-                            <a href="<?= BASE_URL ?>modules/auth/login.php" class="text-secondary text-decoration-none">
+                            <a href="<?= BASE_URL ?>auth/login.php" class="text-secondary text-decoration-none">
                                 <i class="bi bi-chevron-right me-1"></i><?= t('nav_login') ?>
                             </a>
                         </li>

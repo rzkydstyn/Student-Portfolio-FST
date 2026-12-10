@@ -48,6 +48,9 @@ $flashMessage = getFlash();
         .notif-item-unread {
             background-color: #eef6ff;
         }
+        .min-w-0 {
+            min-width: 0;
+        }
     </style>
 </head>
 <body>

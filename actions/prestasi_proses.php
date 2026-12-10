@@ -180,6 +180,8 @@ if ($penyelenggara === '') {
 }
 if ($tanggalPerolehan === '' || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $tanggalPerolehan)) {
     $errors[] = 'Tanggal perolehan wajib diisi dengan format yang valid.';
+} elseif (parseValidDate($tanggalPerolehan, minimumDataDate(), maximumDataDate()) === null) {
+    $errors[] = 'Tanggal perolehan tidak valid. Gunakan tahun antara 2000 dan ' . date('Y') . ' serta tidak melebihi hari ini.';
 }
 
 $existing = null;

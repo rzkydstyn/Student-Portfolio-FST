@@ -12,6 +12,17 @@ if (empty($_SESSION['csrf_token'])) {
 
 $userId = (int) $_SESSION['user_id'];
 
+$statusList = [
+    'Menunggu Verifikasi',
+    'Terverifikasi',
+    'Ditolak',
+];
+
+$statusFilter = trim((string) ($_GET['status'] ?? ''));
+if (!in_array($statusFilter, $statusList, true)) {
+    $statusFilter = '';
+}
+
 $editData = null;
 if (isset($_GET['edit']) && ctype_digit((string) $_GET['edit'])) {
     $editId = (int) $_GET['edit'];
@@ -20,13 +31,45 @@ if (isset($_GET['edit']) && ctype_digit((string) $_GET['edit'])) {
     $editData = $stmtEdit->fetch() ?: null;
 }
 
-$stmtList = $pdo->prepare(
-    'SELECT * FROM pelatihan
-     WHERE user_id = :user_id
-     ORDER BY tanggal_pelaksanaan DESC, id DESC'
+$stmtStats = $pdo->prepare(
+    'SELECT
+        COUNT(*) AS total,
+        SUM(CASE WHEN status = "Terverifikasi" THEN 1 ELSE 0 END) AS terverifikasi,
+        SUM(CASE WHEN status = "Menunggu Verifikasi" THEN 1 ELSE 0 END) AS menunggu,
+        SUM(CASE WHEN status = "Ditolak" THEN 1 ELSE 0 END) AS ditolak
+     FROM pelatihan
+     WHERE user_id = :user_id'
 );
-$stmtList->execute([':user_id' => $userId]);
+$stmtStats->execute([':user_id' => $userId]);
+$stats = $stmtStats->fetch() ?: ['total' => 0, 'terverifikasi' => 0, 'menunggu' => 0, 'ditolak' => 0];
+
+foreach (['total', 'terverifikasi', 'menunggu', 'ditolak'] as $statKey) {
+    $stats[$statKey] = (int) $stats[$statKey];
+}
+
+$sqlList = 'SELECT * FROM pelatihan WHERE user_id = :user_id';
+$listParams = [':user_id' => $userId];
+
+if ($statusFilter !== '') {
+    $sqlList .= ' AND status = :status';
+    $listParams[':status'] = $statusFilter;
+}
+
+$sqlList .= ' ORDER BY tanggal_pelaksanaan DESC, id DESC';
+
+$stmtList = $pdo->prepare($sqlList);
+$stmtList->execute($listParams);
 $pelatihanList = $stmtList->fetchAll();
+
+/**
+ * Membuat URL halaman pelatihan dengan filter status aktif.
+ */
+function buildPelatihanUrl(string $status = ''): string
+{
+    return $status === ''
+        ? 'mahasiswa/pelatihan.php'
+        : 'mahasiswa/pelatihan.php?status=' . rawurlencode($status);
+}
 
 $pageTitle = t('nav_trainings');
 require_once __DIR__ . '/../includes/header.php';
@@ -44,6 +87,71 @@ require_once __DIR__ . '/../includes/header.php';
     <?php endif; ?>
 </div>
 
+<!-- Ringkasan Status Verifikasi -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <a href="<?= BASE_URL . buildPelatihanUrl() ?>" class="text-decoration-none">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body py-3">
+                    <div class="text-muted small">Total Pelatihan</div>
+                    <div class="fs-4 fw-bold text-dark"><?= $stats['total'] ?></div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-md-3">
+        <a href="<?= BASE_URL . buildPelatihanUrl('Terverifikasi') ?>" class="text-decoration-none">
+            <div class="card border-0 shadow-sm h-100 border-start border-4 border-success">
+                <div class="card-body py-3">
+                    <div class="text-muted small">Terverifikasi</div>
+                    <div class="fs-4 fw-bold text-success"><?= $stats['terverifikasi'] ?></div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-md-3">
+        <a href="<?= BASE_URL . buildPelatihanUrl('Menunggu Verifikasi') ?>" class="text-decoration-none">
+            <div class="card border-0 shadow-sm h-100 border-start border-4 border-warning">
+                <div class="card-body py-3">
+                    <div class="text-muted small">Menunggu Verifikasi</div>
+                    <div class="fs-4 fw-bold text-warning"><?= $stats['menunggu'] ?></div>
+                    <div class="text-muted" style="font-size: 0.7rem;">sedang diverifikasi</div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-md-3">
+        <a href="<?= BASE_URL . buildPelatihanUrl('Ditolak') ?>" class="text-decoration-none">
+            <div class="card border-0 shadow-sm h-100 border-start border-4 border-danger">
+                <div class="card-body py-3">
+                    <div class="text-muted small">Ditolak</div>
+                    <div class="fs-4 fw-bold text-danger"><?= $stats['ditolak'] ?></div>
+                    <div class="text-muted" style="font-size: 0.7rem;">tidak diverifikasi</div>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- Keterangan Status Verifikasi -->
+<div class="alert alert-light border shadow-sm small mb-4">
+    <div class="fw-semibold mb-2"><i class="bi bi-info-circle me-1 text-primary"></i>Arti status verifikasi pelatihan:</div>
+    <ul class="mb-0 ps-3">
+        <li class="mb-1">
+            <?= verificationBadge('Menunggu Verifikasi') ?>
+            &ndash; <?= sanitize(verificationStatusDescription('Menunggu Verifikasi')) ?>
+        </li>
+        <li class="mb-1">
+            <?= verificationBadge('Terverifikasi') ?>
+            &ndash; <?= sanitize(verificationStatusDescription('Terverifikasi')) ?>
+        </li>
+        <li>
+            <?= verificationBadge('Ditolak') ?>
+            &ndash; <?= sanitize(verificationStatusDescription('Ditolak')) ?>
+        </li>
+    </ul>
+</div>
+
 <div class="row g-4">
     <!-- Form Tambah / Edit Pelatihan -->
     <div class="col-lg-5">
@@ -55,6 +163,13 @@ require_once __DIR__ . '/../includes/header.php';
                 </h6>
             </div>
             <div class="card-body p-4">
+                <?php if ($editData && $editData['status'] === 'Ditolak' && !empty($editData['catatan_admin'])): ?>
+                    <div class="alert alert-danger small mb-3">
+                        <strong><i class="bi bi-exclamation-triangle me-1"></i>Catatan Penolakan Admin:</strong><br>
+                        <?= sanitize($editData['catatan_admin']) ?>
+                    </div>
+                <?php endif; ?>
+
                 <form action="<?= BASE_URL ?>actions/pelatihan_proses.php" method="POST" enctype="multipart/form-data">
                     <input type="hidden" name="csrf_token" value="<?= sanitize($_SESSION['csrf_token']) ?>">
                     <input type="hidden" name="action" value="<?= $editData ? 'update' : 'create' ?>">
@@ -97,8 +212,11 @@ require_once __DIR__ . '/../includes/header.php';
                                 id="tanggal_pelaksanaan"
                                 name="tanggal_pelaksanaan"
                                 value="<?= sanitize($editData['tanggal_pelaksanaan'] ?? '') ?>"
+                                min="<?= minimumDataDate() ?>"
+                                max="<?= maximumDataDate() ?>"
                                 required
                             >
+                            <div class="form-text">Tahun harus wajar (2000–<?= date('Y') ?>) dan tidak melebihi hari ini.</div>
                         </div>
                         <div class="col-5">
                             <label for="durasi_jam" class="form-label fw-semibold small">Durasi (Jam)</label>
@@ -168,8 +286,19 @@ require_once __DIR__ . '/../includes/header.php';
     <!-- Daftar Pelatihan & Seminar -->
     <div class="col-lg-7">
         <div class="card border-0 shadow-sm rounded-3">
-            <div class="card-header bg-white border-bottom py-3">
-                <h6 class="fw-bold mb-0"><i class="bi bi-journal-bookmark me-2 text-primary"></i>Daftar Pelatihan &amp; Seminar (<?= count($pelatihanList) ?>)</h6>
+            <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center gap-2">
+                <h6 class="fw-bold mb-0">
+                    <i class="bi bi-journal-bookmark me-2 text-primary"></i>
+                    Daftar Pelatihan &amp; Seminar (<?= count($pelatihanList) ?>)
+                    <?php if ($statusFilter !== ''): ?>
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle ms-1"><?= sanitize($statusFilter) ?></span>
+                    <?php endif; ?>
+                </h6>
+                <?php if ($statusFilter !== ''): ?>
+                    <a href="<?= BASE_URL ?>mahasiswa/pelatihan.php" class="small text-decoration-none text-nowrap">
+                        <i class="bi bi-x-circle me-1"></i>Reset filter
+                    </a>
+                <?php endif; ?>
             </div>
             <div class="card-body p-0">
                 <?php if (empty($pelatihanList)): ?>
@@ -183,7 +312,10 @@ require_once __DIR__ . '/../includes/header.php';
                             <div class="list-group-item p-4">
                                 <div class="d-flex justify-content-between align-items-start gap-2">
                                     <div>
-                                        <h6 class="fw-bold mb-1 text-dark"><?= sanitize($plt['nama_pelatihan']) ?></h6>
+                                        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                            <h6 class="fw-bold mb-0 text-dark"><?= sanitize($plt['nama_pelatihan']) ?></h6>
+                                            <?= verificationBadge($plt['status']) ?>
+                                        </div>
                                         <div class="text-primary fw-semibold small mb-1"><?= sanitize($plt['penyelenggara']) ?></div>
                                         <div class="text-muted small mb-2">
                                             <i class="bi bi-calendar-event me-1"></i><?= date('d M Y', strtotime($plt['tanggal_pelaksanaan'])) ?>
@@ -197,6 +329,16 @@ require_once __DIR__ . '/../includes/header.php';
 
                                         <?php if (!empty($plt['deskripsi'])): ?>
                                             <p class="small text-secondary mb-2"><?= nl2br(sanitize($plt['deskripsi'])) ?></p>
+                                        <?php endif; ?>
+
+                                        <?php if ($plt['status'] === 'Ditolak' && !empty($plt['catatan_admin'])): ?>
+                                            <div class="alert alert-danger py-1 px-2 mb-2" style="font-size: 0.78rem;">
+                                                <strong>Alasan Ditolak:</strong> <?= sanitize($plt['catatan_admin']) ?>
+                                            </div>
+                                        <?php elseif ($plt['status'] === 'Terverifikasi' && !empty($plt['catatan_admin'])): ?>
+                                            <div class="text-success mb-2" style="font-size: 0.78rem;">
+                                                <i class="bi bi-chat-left-text me-1"></i><?= sanitize($plt['catatan_admin']) ?>
+                                            </div>
                                         <?php endif; ?>
 
                                         <?php if (!empty($plt['file_sertifikat'])): ?>

@@ -70,7 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($user['role'] === 'admin') {
                 redirect('admin/dashboard.php');
             }
-            redirect('mahasiswa/profil.php');
+            redirect('mahasiswa/dashboard.php');
         }
     }
 }
@@ -147,7 +147,7 @@ require_once __DIR__ . '/../includes/header.php';
                 <hr class="my-4">
 
                 <p class="text-center small text-muted mb-0">
-                    Belum punya akun mahasiswa?
+                    Belum punya akun?
                     <a href="<?= BASE_URL ?>auth/register.php" class="text-decoration-none fw-semibold">Daftar di sini</a>
                 </p>
             </div>
@@ -155,9 +155,9 @@ require_once __DIR__ . '/../includes/header.php';
 
         <div class="card border-0 bg-light mt-3">
             <div class="card-body py-2 px-3 small text-muted">
-                <strong>Akun Dummy (Password: <code>password</code>):</strong><br>
-                Admin: <code>admin.fst@kampus.ac.id</code><br>
-                Mahasiswa: <code>ahmad.fauzan@mhs.kampus.ac.id</code>
+                <strong>Akun Dummy:</strong><br>
+                Admin: <code>admin.fst@kampus.ac.id</code> / <code>Admin123!</code><br>
+                Mahasiswa: <code>ahmad.fauzan@mhs.kampus.ac.id</code> / <code>password</code>
             </div>
         </div>
     </div>
